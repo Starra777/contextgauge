@@ -54,4 +54,6 @@ Roles are `user` and `model`. Tools use Gemini's function declaration format. Re
 2. Add an environment variable named `GEMINI_API_KEY` and mark it Sensitive.
 3. Deploy. After changing the key, redeploy.
 
+Once the repository is connected, every push to `main` is deployed automatically.
+
 Requests are limited to 4 MB because Vercel rejects bodies over 4.5 MB.
