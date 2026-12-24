@@ -27,6 +27,9 @@ async function requestCount(model: string, payload: Payload, signal: AbortSignal
       signal,
     });
     const data = (await res.json()) as CountResponse;
+    // The host's firewall can answer before our route does, in its own format.
+    if (res.status === 429 && !("ok" in data))
+      return { status: "error", code: "rate_limited", message: "Too many counts in a minute. Wait a moment, then try again." };
     return data.ok ? { status: "ok", tokens: data.inputTokens } : { status: "error", ...data.error };
   } catch (err) {
     if (signal.aborted) throw err;

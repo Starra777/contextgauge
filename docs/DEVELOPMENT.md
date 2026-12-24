@@ -45,7 +45,7 @@ Roles are `user` and `model`. Tools use Gemini's function declaration format. Re
 - On the free plan, Google may use what you send to improve its products. Don't paste confidential text.
 - `npm run dev` and `npm start` listen on `127.0.0.1` only, so other devices on your network can't reach the app.
 - There is no login: anyone who can reach a deployed copy can count tokens with your key. Use a key from a Google project **without billing**, so it can never be charged.
-- The app allows 240 counts a minute per visitor and 1,500 in total, but each server instance keeps its own tally in memory. Hosts such as Vercel spread requests across instances, so this does **not** hold there. Add a rate limiting rule for `/api/count-tokens` in the host's firewall.
+- The app allows 240 counts a minute per visitor and 1,500 in total, but each server instance keeps its own tally in memory. Hosts such as Vercel spread requests across instances, so this does **not** hold there. Add a rate limiting rule for `/api/count-tokens` in the host's firewall. The public site uses a Vercel Firewall rule: 240 requests per 60 seconds per IP address.
 - The limiter trusts `x-forwarded-for`. Vercel sets it. Behind another proxy, make sure yours overwrites it.
 
 ### Deploy to Vercel
