@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+  --color-canvas: #f3f4f3;
+  --color-ink: #161616;
+  --color-body: #4b4f54;
+  --color-quiet: #64696f;
+  --color-line: #e3e5e6;
+  --color-edge: #8b9096;
+  --color-track: #ececec;
+  --color-accent: #f26a1b;
+  /* Names the shadcn-style files in components/ui expect. */
+  --color-background: #fff;
+  --color-foreground: #161616;
+  --color-muted-foreground: #64696f;
+  --color-warn: #8a4b00;
+  --color-warn-wash: #fff5e3;
+  --color-bad: #b3261e;
+  --color-bad-wash: #fdeeed;
+  /* Prompt parts: validated categorical order. */
+  --color-part-system: #257de0;
+  --color-part-tools: #f47230;
+  --color-part-messages: #00b894;
+}
+
+@layer base {
+  html { background: var(--color-white); scroll-behavior: smooth; scroll-padding-top: 6rem; color: var(--color-ink); -webkit-font-smoothing: antialiased; }
+  body { font-family: var(--font-sans); font-size: 0.875rem; line-height: 1.5; }
+  button, select, summary, input[type="range"] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  ::selection { background: #ffd9bd; }
+}
+
+@layer components {
+  .panel { background: #fff; border: 1px solid var(--color-line); border-radius: 24px; }
+  .field { width: 100%; background: #fff; border: 1px solid var(--color-edge); border-radius: 12px; }
+  .field:focus-visible { outline-offset: -1px; border-color: var(--color-ink); }
+  .btn { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--color-line); border-radius: 12px; background: #fff; font-weight: 600; transition: background-color 120ms, transform 120ms; }
+  .btn:active:not(:disabled), .cta:active { transform: scale(.98); }
+  .cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; background: var(--color-ink); color: #fff; font-size: 1rem; font-weight: 600; white-space: nowrap; transition: background-color 150ms, transform 120ms; }
+  .cta:hover { background: #3a3a3a; }
+  .display { font-weight: 600; letter-spacing: -0.05em; line-height: 1; text-wrap: balance; }
+  .btn:hover:not(:disabled) { background: var(--color-track); }
+  .btn:disabled { color: var(--color-quiet); border-color: var(--color-line); }
+  .num { font-variant-numeric: tabular-nums; }
+  .editor { display: block; width: 100%; resize: vertical; field-sizing: content; font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.6; padding: 10px 12px; max-height: 60vh; scrollbar-width: thin; }
+}
+
+/* Landing scenery */
+@layer components {
+  .sky { background: linear-gradient(#3d9ad0, #79bfe6 38%, #cfe9f7 78%, #e9f5fb); }
+  .hill { position: absolute; left: 50%; width: max(190vw, 1100px); aspect-ratio: 2.6; translate: -50% 0; border-radius: 50%; background: #fff; }
+  .cloud { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 255 255 / .85), rgb(255 255 255 / .35) 55%, transparent); animation: drift 26s ease-in-out infinite alternate; }
+  .float { animation: float 7s ease-in-out infinite; }
+  .faq summary { list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq[open] .faq-mark { rotate: 45deg; }
+}
+@keyframes drift { from { translate: -3vw 0; } to { translate: 4vw 0; } }
+@keyframes float { 50% { translate: 0 -8px; } }
+@keyframes rise { from { opacity: 0; translate: 0 36px; } }
+/* Sections settle into place as they arrive. Without support they're simply there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { transition: none !important; animation: none !important; }
+}
+@media (pointer: coarse) {
+  .btn { min-height: 44px; }
+  .editor, .field { font-size: 1rem; }
+}
