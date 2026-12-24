@@ -1,57 +1,55 @@
 # ContextGauge
 
-Count a prompt's Gemini tokens, check its context headroom and project its API cost before you ship it. Counts come from Gemini's own `countTokens` API, never an estimate.
+**Know what a Gemini prompt will cost before you send it.**
 
-## Run it
+Paste a prompt and ContextGauge shows how many tokens it uses, whether it fits the model, and what you'd pay each month. It's free, and you don't need an account or an API key.
 
-Requires Node 22 or later and a free key from [Google AI Studio](https://aistudio.google.com/api-keys).
+### [Open ContextGauge](https://contextgauge.vercel.app)
 
-```bash
-npm install
-cp .env.example .env.local   # paste your key after GEMINI_API_KEY=
-npm run dev                  # http://localhost:3000
-```
+[![The ContextGauge home page, with a handheld device showing a prompt's token count and cost](docs/landing.webp)](https://contextgauge.vercel.app)
 
-Restart the server after changing the key.
+## What you can do
 
-`npm test` runs against a stubbed API, so it needs no key. `npm run typecheck` checks types and `npm run build` makes a production build.
+- **See the size.** Get the token count from Gemini itself, and see which part of your prompt uses the most.
+- **Check that it fits.** See how much of the model's limit you've used and how much is left.
+- **Estimate the cost.** Enter how long the replies are and how often you'll send the prompt to get a monthly figure.
+- **Compare models.** See the same prompt priced on nine Gemini models, side by side.
 
-## `POST /api/count-tokens`
+## How to use it
 
-```json
-{
-  "model": "gemini-3.8-flash",
-  "system": "Optional",
-  "messages": [{ "role": "user", "content": "Hello" }],
-  "tools": [{ "name": "f", "description": "What it does", "parameters": { "type": "object" } }]
-}
-```
+1. Open [Check a prompt](https://contextgauge.vercel.app/app).
+2. Paste your prompt, or choose **Load an example** to look around first.
+3. Read the token count under **Size**.
+4. Open **Cost** and enter your reply length and requests per month.
+5. Open **Compare** to see what other models would charge.
 
-Roles are `user` and `model`. Tools use Gemini's function declaration format. Returns `{ "ok": true, "model", "inputTokens" }` or `{ "ok": false, "error": { "code", "message" } }`.
+![The Compare tab, listing Gemini models with the tokens, space used and monthly cost for one prompt](docs/compare.webp)
 
-## Where things live
+## New to tokens?
 
-- `app/page.tsx`: landing page. `app/app/page.tsx`: the tool.
-- `lib/models.ts`: models, context windows and fallback prices. To add a model, add a row here.
-- `lib/pricing.ts`, `lib/server/prices.ts`: read prices and free-plan status from Google's pricing page about once a day. If a model's price can't be read, or changes more than tenfold, the fallback is used and the app says so.
-- `lib/samples.ts`: measured counts shown on the landing page.
-- `lib/server/gemini.ts`: the call to Gemini. To use a gateway such as LiteLLM, change this file.
-- `lib/contract.ts`: request schema and size limits, shared by the browser and the server.
+Gemini reads text in small pieces called tokens. In English, one token is about four characters. Tokens matter for two reasons:
 
-## Privacy and deployment
+- **Price:** on Gemini's paid plan, you pay for the tokens you send and the tokens it writes back.
+- **Limit:** each model can only read so many tokens at once. This is called its context window.
 
-- The key is read only on the server. Modules that touch it import `server-only`, so the build fails if client code pulls them in.
-- Prompts are held in memory for the count and never logged or stored. Gemini's error text is discarded, because it can quote the prompt.
-- On the free plan, Google may use what you send to improve its products. Don't paste confidential text.
-- `npm run dev` and `npm start` listen on `127.0.0.1` only, so other devices on your network can't reach the app.
-- There is no login: anyone who can reach a deployed copy can count tokens with your key. Use a key from a Google project **without billing**, so it can never be charged.
-- Each visitor gets 240 counts a minute, and all visitors together 1,500. The limiter is in memory, so each server instance keeps its own tally. For a hard limit, add a rate limiting rule for `/api/count-tokens` at your host.
-- The limiter trusts `x-forwarded-for`. Vercel sets it. Behind another proxy, make sure yours overwrites it.
+## Questions
 
-### Deploy to Vercel
+**Does it cost anything?**
+No. The dollar amounts show what Google would charge you for using Gemini on its paid plan.
 
-1. Import this repository at [vercel.com/new](https://vercel.com/new). The defaults are right.
-2. Add an environment variable named `GEMINI_API_KEY` and mark it Sensitive.
-3. Deploy. After changing the key, redeploy.
+**Is the token count an estimate?**
+No, it comes from Gemini's own token counter. The cost is an estimate, because it depends on the reply length and number of requests you enter.
 
-Requests are limited to 4 MB because Vercel rejects bodies over 4.5 MB.
+**Where do the prices come from?**
+From [Google's pricing page](https://aistudio.google.com/docs/pricing), checked about once a day. If a price can't be read, ContextGauge uses the last one it saved.
+
+**What happens to my prompt?**
+It goes to the ContextGauge server and on to Google to be counted. ContextGauge doesn't save or log it. Google may use text sent on its free plan to improve its products, so leave out anything confidential.
+
+## For developers
+
+ContextGauge is built with Next.js, React and Tailwind CSS. See the [development guide](docs/DEVELOPMENT.md) to run your own copy.
+
+## Credits
+
+Created by Daniella Ochade. ContextGauge is an independent tool and isn't affiliated with Google.
